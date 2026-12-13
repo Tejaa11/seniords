@@ -176,6 +176,20 @@ def test_equal_auc_does_not_imply_equal_availability(paired_signals):
     assert audit.loc["b", "leakage"]
 
 
+def test_available_exactly_at_prediction_cutoff(paired_signals):
+    X, _, times, cutoff = paired_signals
+    audit = L.feature_availability_audit(X, times.assign(a=cutoff), cutoff).set_index("feature")
+    assert audit.loc["a", "provenance"] == "available"
+    assert not audit.loc["a", "leakage"]
+
+
+def test_leakage_mask_selects_only_confirmed_late_features(paired_signals):
+    X, _, times, cutoff = paired_signals
+    audit = L.feature_availability_audit(X, times.drop(columns="a"), cutoff)
+    assert audit[audit["leakage"]]["feature"].tolist() == ["b"]
+    assert audit["leakage"].dtype == pd.BooleanDtype()
+
+
 def test_missing_evidence_requires_confirmation(paired_signals):
     X, _, times, cutoff = paired_signals
     for evidence in (None, times.drop(columns="a"), times.assign(a=np.nan), times.iloc[1:]):

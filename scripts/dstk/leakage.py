@@ -165,7 +165,8 @@ def feature_availability_audit(X: pd.DataFrame, available_at: Optional[pd.DataFr
                 rows.append((feature, "available", False, ""))
                 continue
         rows.append((feature, "unknown", pd.NA, "Confirm availability with the data owner"))
-    return pd.DataFrame(rows, columns=["feature", "provenance", "leakage", "warning"])
+    audit = pd.DataFrame(rows, columns=["feature", "provenance", "leakage", "warning"])
+    return audit.astype({"leakage": "boolean"})
 
 
 def single_feature_auc_scan(X: pd.DataFrame, y, top: int = 10, flag_above: float = 0.95) -> pd.DataFrame:
